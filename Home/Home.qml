@@ -111,7 +111,7 @@ FocusScope {
         Text {
             text: ( home.state === "last_played" || home.state === "last_played_default" ) ? "– Continue playing" : "Continue playing"
             font {
-                family: robotoSlabLight.name
+                family: cascadiaRegular.name
                 pixelSize: vpx(22)
             }
             color: "white"
@@ -288,7 +288,7 @@ FocusScope {
         Text {
             text: ( home.state === "favorites" ) ? "– Favorites" : "Favorites"
             font {
-                family: robotoSlabLight.name
+                family: cascadiaRegular.name
                 pixelSize: vpx(22)
             }
             color: "white"
@@ -426,7 +426,7 @@ FocusScope {
         Text {
             text: "PLAY <b>"+currentGame.title+"</b>"
             font {
-                family: global.fonts.sans
+                family: cascadiaMedium
                 weight: Font.Light
                 capitalization: Font.AllUppercase
                 pixelSize: parent.height * 0.8

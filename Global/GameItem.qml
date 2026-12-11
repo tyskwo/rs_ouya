@@ -48,7 +48,7 @@ Item {
             anchors.fill: parent
             text: model.title
             font {
-                family: global.fonts.sans
+                family: cascadiaMedium
                 weight: Font.Medium
                 pixelSize: vpx(16)
             }
@@ -108,7 +108,7 @@ Item {
                 anchors.centerIn: parent
                 text: "A"
                 font {
-                    family: global.fonts.sans
+                    family: cascadiaMedium
                     weight: Font.Bold
                     pixelSize: parent.height * 0.75
                 }

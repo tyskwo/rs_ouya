@@ -26,7 +26,7 @@ Item {
 
                 text: model.releaseYear || "N/A"
                 font {
-                    family: global.fonts.sans
+                    family: cascadiaMedium
                     weight: Font.Black
                     italic: true
                     pixelSize: vpx(140)
@@ -46,15 +46,6 @@ Item {
 
             }
 
-            // RATING
-            RatingStars {
-                readonly property var rating: (model.rating *5).toFixed(1)
-                anchors {
-                    top: parent.top; topMargin: parent.height * 0.1
-                    right: parent.right
-                }
-            }
-
             // TITLE + DEVELOPER + PLAYERS + GENRES + DESCRIPTION
             Column {
                 spacing: vpx(10)
@@ -68,7 +59,7 @@ Item {
                     text: model.title
                     elide: Text.ElideRight
                     font {
-                        family: robotoSlabRegular.name
+                        family: cascadiaMedium.name
                         pixelSize: vpx(32)
                     }
                     maximumLineCount: 2
@@ -82,7 +73,7 @@ Item {
                     Text {
                         text: "Developed by"
                         font {
-                            family: global.fonts.sans
+                            family: cascadiaMedium
                             weight: Font.Light
                             italic: true
                             pixelSize: vpx(14)
@@ -93,7 +84,7 @@ Item {
                     Text {
                         text: model.developer
                         font {
-                            family: global.fonts.sans
+                            family: cascadiaMedium
                             weight: Font.Medium
                             pixelSize: vpx(14)
                         }
@@ -119,7 +110,7 @@ Item {
                             anchors.centerIn: parent
                             text: convertPlayer
                             font {
-                                family: global.fonts.sans
+                                family: cascadiaMedium
                                 weight: Font.Black
                                 pixelSize: vpx(12)
                             }
@@ -143,7 +134,7 @@ Item {
                                 anchors.centerIn: parent
                                 text: modelData
                                 font {
-                                    family: global.fonts.sans
+                                    family: cascadiaMedium
                                     weight: Font.Medium
                                     pixelSize: vpx(12)
                                 }
@@ -166,7 +157,7 @@ Item {
                             width: parent.width
                             text: (model.description || model.summary) ? (model.description || model.summary) : "No description."
                             font {
-                                family: global.fonts.condensed
+                                family: cascadiaLight
                                 weight: Font.Light
                                 pixelSize: vpx(14)
                             }

@@ -206,7 +206,7 @@ FocusScope {
         }
         text: (currentCollectionIndex+1)+"/"+pv_collections.count
         font {
-            family: robotoSlabThin.name
+            family: cascadiaLight.name
             pixelSize: vpx(16)
         }
     }

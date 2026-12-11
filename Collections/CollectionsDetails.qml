@@ -46,7 +46,7 @@ Item {
                 }
                 text: modelData.name
                 font {
-                    family: global.fonts.condensed
+                    family: cascadiaLight
                     pixelSize: vpx(42)
                 }
                 wrapMode: Text.Wrap
@@ -63,7 +63,7 @@ Item {
                 }
                 text: modelData.games.count+" games available"
                 font {
-                    family: robotoSlabLight.name
+                    family: cascadiaRegular.name
                     pixelSize: vpx(20)
                 }
                 color: "black"
@@ -109,7 +109,7 @@ Item {
                         verticalCenter: row_collection_manufacturer.verticalCenter
                     }
                     font {
-                        family: montserratBold.name
+                        family: asapBold.name
                         weight: Font.Medium
                         pixelSize: vpx(18)
                     }

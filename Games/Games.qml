@@ -93,7 +93,7 @@ FocusScope {
 
                         text: currentGame.releaseYear || "N/A"
                         font {
-                            family: global.fonts.sans
+                            family: cascadiaMedium
                             weight: Font.Black
                             italic: true
                             pixelSize: vpx(140)
@@ -113,15 +113,6 @@ FocusScope {
 
                     }
 
-                    // RATING
-                    RatingStars {
-                        readonly property var rating: (currentGame.rating *5).toFixed(1)
-                        anchors {
-                            top: parent.top; topMargin: parent.height * 0.1
-                            right: parent.right
-                        }
-                    }
-
                     // TITLE + DEVELOPER + PLAYERS + GENRES + DESCRIPTION
                     Column {
                         spacing: vpx(10)
@@ -135,7 +126,7 @@ FocusScope {
                             text: currentGame.title
                             elide: Text.ElideRight
                             font {
-                                family: robotoSlabRegular.name
+                                family: cascadiaMedium.name
                                 pixelSize: vpx(32)
                             }
                             maximumLineCount: 2
@@ -149,7 +140,7 @@ FocusScope {
                             Text {
                                 text: "Developed by"
                                 font {
-                                    family: global.fonts.sans
+                                    family: cascadiaMedium
                                     weight: Font.Light
                                     italic: true
                                     pixelSize: vpx(14)
@@ -160,7 +151,7 @@ FocusScope {
                             Text {
                                 text: currentGame.developer
                                 font {
-                                    family: global.fonts.sans
+                                    family: cascadiaMedium
                                     weight: Font.Medium
                                     pixelSize: vpx(14)
                                 }
@@ -186,7 +177,7 @@ FocusScope {
                                     anchors.centerIn: parent
                                     text: convertPlayer
                                     font {
-                                        family: global.fonts.sans
+                                        family: cascadiaMedium
                                         weight: Font.Black
                                         pixelSize: vpx(12)
                                     }
@@ -204,7 +195,7 @@ FocusScope {
                                     anchors.centerIn: parent
                                     text: "FAVORITED"
                                     font {
-                                        family: global.fonts.sans
+                                        family: cascadiaMedium
                                         weight: Font.Black
                                         pixelSize: vpx(12)
                                     }
@@ -229,7 +220,7 @@ FocusScope {
                                         anchors.centerIn: parent
                                         text: modelData
                                         font {
-                                            family: global.fonts.sans
+                                            family: cascadiaMedium
                                             weight: Font.Medium
                                             pixelSize: vpx(12)
                                         }
@@ -252,7 +243,7 @@ FocusScope {
                                     width: parent.width
                                     text: (currentGame.description || currentGame.summary) ? (currentGame.description || currentGame.summary) : "No description."
                                     font {
-                                        family: global.fonts.condensed
+                                        family: cascadiaLight
                                         weight: Font.Light
                                         pixelSize: vpx(14)
                                     }
@@ -432,7 +423,7 @@ FocusScope {
         anchors.centerIn: parent
         text: "No favorites."
         font {
-            family: robotoSlabRegular.name
+            family: cascadiaMedium.name
             pixelSize: vpx(42)
         }
         visible: currentGame === null && (games.state === "favorites")
@@ -603,7 +594,7 @@ FocusScope {
                     }
                     text: (currentGameIndex + 1)+"/"+gv_games.count
                     font {
-                        family: robotoSlabLight.name
+                        family: cascadiaRegular.name
                         pixelSize: vpx(14)
                     }
 

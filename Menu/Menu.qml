@@ -71,7 +71,7 @@ FocusScope {
                             text: "LB"
                             anchors.centerIn: parent
                             font {
-                                family: global.fonts.sans
+                                family: cascadiaMedium
                                 pixelSize: parent.height * 0.6
                             }
                         }
@@ -98,7 +98,7 @@ FocusScope {
                             text: "RB"
                             anchors.centerIn: parent
                             font {
-                                family: global.fonts.sans
+                                family: cascadiaMedium
                                 pixelSize: parent.height * 0.6
                             }
                         }

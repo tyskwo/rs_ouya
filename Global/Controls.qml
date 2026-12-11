@@ -44,7 +44,7 @@ Item {
         Text {
             text: message
             font {
-                family: global.fonts.sans
+                family: cascadiaMedium
                 weight: Font.Light
                 italic: true
                 pixelSize: vpx(12)

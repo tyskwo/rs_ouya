@@ -10,7 +10,7 @@ Item {
         id: txt_menu_metrics
         text: modelData.name
         font {
-            family: global.fonts.condensed
+            family: cascadiaLight
             weight: Font.Bold
             capitalization: Font.AllUppercase
             pixelSize: vpx(16)
@@ -31,7 +31,7 @@ Item {
             ColorAnimation { duration: 150; }
         }
         font {
-            family: global.fonts.condensed
+            family: cascadiaLight
             weight: isCurrentItem ? Font.Bold : Font.Medium
             capitalization: Font.AllUppercase
             pixelSize: vpx(16)
