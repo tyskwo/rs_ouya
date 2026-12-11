@@ -44,7 +44,7 @@ Item {
         list.positionViewAtIndex(list.currentIndex, ListView.Center);
         restoring = false;
     }
-    onCollectionChanged: Qt.callLater(restore)
+    onCollectionChanged: { alphabetOpen = false; Qt.callLater(restore); }
     Component.onCompleted: { restore();  }
 
     function move(delta) {
@@ -68,6 +68,55 @@ Item {
                     while (i > 0 && T.firstLetter(gameAt(i - 1).title) === letter) i--;
                 }
                 list.currentIndex = i;
+                return;
+            }
+        }
+    }
+
+    // ------------------------------------------------------ alphabet scroller
+    // A vertical # / A-Z strip that slides in from the left edge. Stepping through it jumps the
+    // list straight to the first game of each letter. Confirming keeps the new position; cancelling
+    // puts the list back where it was when the strip opened. Key handling lives in theme.qml.
+    readonly property var alphabet: ["#", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M",
+                                     "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
+    property bool alphabetOpen: false
+    property var letterStarts: ({})          // letter -> index of the first game starting with it
+    property string alphabetLetter: ""
+    property int alphabetOrigin: 0
+
+    onActiveChanged: if (!active) alphabetOpen = false
+
+    // 0 = strip hidden, 1 = fully in. The list slides over by the strip's width so no titles are covered.
+    property real alphabetReveal: alphabetOpen ? 1 : 0
+    Behavior on alphabetReveal { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+    readonly property real alphabetStripW: sw * 0.062
+    readonly property real alphabetShift: alphabetStripW * alphabetReveal
+
+    function openAlphabet() {
+        if (list.count === 0) return false;
+        var starts = {};
+        for (var i = 0; i < list.count; i++) {
+            var l = T.firstLetter(gameAt(i).title);
+            if (!starts.hasOwnProperty(l)) starts[l] = i;
+        }
+        letterStarts = starts;
+        alphabetOrigin = list.currentIndex;
+        alphabetLetter = T.firstLetter(gameAt(list.currentIndex).title);
+        alphabetOpen = true;
+        return true;
+    }
+    function closeAlphabet(keepPosition) {
+        if (!keepPosition) list.currentIndex = alphabetOrigin;
+        alphabetOpen = false;
+    }
+    // Step to the next letter (dir = 1) or previous one (dir = -1) that has games, wrapping around.
+    function alphabetMove(dir) {
+        var i = alphabet.indexOf(alphabetLetter);
+        for (var n = 0; n < alphabet.length; n++) {
+            i = (i + dir + alphabet.length) % alphabet.length;
+            if (letterStarts.hasOwnProperty(alphabet[i])) {
+                alphabetLetter = alphabet[i];
+                list.currentIndex = letterStarts[alphabetLetter];
                 return;
             }
         }
@@ -151,7 +200,7 @@ Item {
         ui: view.ui
         width: basic ? sw * 0.26963658 : sw * 0.26963658
         height: sh * 0.10416667
-        x: (basic ? sw * 0.5 : sw * 0.18757327) - width / 2
+        x: (basic ? sw * 0.5 + view.alphabetShift / 2 : sw * 0.18757327 + view.alphabetShift) - width / 2
         y: sh * 0.13020833 - height / 2
         key: collection ? ui.systemKey(collection) : ""
         label: collection ? collection.name : ""
@@ -161,9 +210,9 @@ Item {
     // ----------------------------------------------------------------- list
     ListView {
         id: list
-        x: sw * 0.04103165
+        x: sw * 0.04103165 + view.alphabetShift
         y: sh * 0.26041667
-        width: basic ? sw * 0.91793669 : sw * 0.26963658
+        width: basic ? sw * 0.91793669 - view.alphabetShift : sw * 0.26963658
         height: ui.helpOn ? sh * 0.57083333 : sh * 0.69791667
         clip: true
         model: view.games
@@ -273,47 +322,12 @@ Item {
             }
         }
 
-        // rating
-        Item {
-            id: stars
-            x: sw * 0.82063306
-            y: sh * 0.725 - height / 2
-            height: sh * 0.05
-            width: height * 5
-
-            Row {
-                Repeater {
-                    model: 5
-                    TintedImage {
-                        width: stars.height; height: stars.height
-                        source: Qt.resolvedUrl("../assets/images/icon-star-unfilled.svg")
-                        tint: ui.colors.gamelistListRatingColor
-                    }
-                }
-            }
-            Item {
-                width: game ? stars.width * Math.max(0, Math.min(1, game.rating)) : 0
-                height: stars.height
-                clip: true
-                Row {
-                    Repeater {
-                        model: 5
-                        TintedImage {
-                            width: stars.height; height: stars.height
-                            source: Qt.resolvedUrl("../assets/images/icon-star-filled.svg")
-                            tint: ui.colors.gamelistListRatingColor
-                        }
-                    }
-                }
-            }
-        }
-
         // icon + text rows
         Repeater {
             model: [
-                { icon: "icon-release-date", y: 0.79375, text: T.formatDate(game) },
-                { icon: "icon-players",      y: 0.85625, text: T.formatPlayers(game) },
-                { icon: "icon-playtime",     y: 0.91875, text: T.formatPlayTime(game ? game.playTime : 0) }
+                { icon: "icon-release-date", y: 0.76041667, text: T.formatDate(game) },
+                { icon: "icon-players",      y: 0.82291667, text: T.formatPlayers(game) },
+                { icon: "icon-playtime",     y: 0.88541667, text: T.formatPlayTime(game ? game.playTime : 0) }
             ]
             delegate: Item {
                 TintedImage {
@@ -335,6 +349,17 @@ Item {
                 }
             }
         }
+    }
+
+    AlphabetScroller {
+        ui: view.ui
+        anchors.fill: parent
+        z: 50
+        reveal: view.alphabetReveal
+        stripW: view.alphabetStripW
+        letters: view.alphabet
+        available: view.letterStarts
+        current: view.alphabetLetter
     }
 
     // ------------------------------------------------- game change handling

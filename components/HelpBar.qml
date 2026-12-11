@@ -6,15 +6,109 @@ Rectangle {
     id: bar
 
     property var ui
-    property var entries: []
+
+    readonly property var defaultEntries: [
+        { icon: "south", label: "Select" },
+        { icon: "west", label: "Random" },
+        { icon: "north", label: "Options" }
+    ]
+    readonly property var gameViewEntries: [
+        { icon: "south", label: "Select" },
+        { icon: "west", label: "Favorite" },
+        { icon: "east", label: "Home" }
+    ]
+    readonly property var alphabetViewEntries: [
+        { icon: "south", label: "Jump" },
+        { icon: "east", label: "Cancel" }
+    ]
+
+    property var entries: defaultEntries
 
     readonly property real textPx: ui.sh * ui.m.help * 0.7
 
     color: ui.colors.helpBackgroundColor
     radius: ui.sw * 0.0085
-    width: row.width + ui.sw * 0.0235
+    width: /*row.width +*/ ui.sw * 0.0235 + ui.sw * 0.3
     height: row.height + ui.sh * 0.03
     visible: entries.length > 0
+
+    states: [
+        State {
+            name: "gameView"
+            when: bar.ui.gameViewOpen
+            PropertyChanges {
+                target: bar
+                x: (ui.sw * 0.37514654 / 2) - width / 2
+            }
+        }
+    ]
+
+    // Default when not in "gameView" state
+    x: (ui.sw - width) / 2
+
+    transitions: [
+    Transition {
+        from: "*"
+        to: "*"
+        SequentialAnimation {
+            // 1. Drop down and fade out simultaneously
+            ParallelAnimation {
+                NumberAnimation {
+                    target: bar
+                    property: "y"
+                    to: ui.sh + height + 100
+                    duration: 200
+                    easing.type: Easing.InQuad
+                }
+                NumberAnimation {
+                    target: bar
+                    property: "opacity"
+                    to: 0.0
+                    duration: 250
+                    easing.type: Easing.InQuad
+                }
+            }
+
+            // 2. Swap entries explicitly in both directions while off-screen
+            ScriptAction {
+                script: {
+                    bar.entries = bar.ui.gameViewOpen
+                        ? (bar.ui.alphabetOpen ? bar.alphabetViewEntries : bar.gameViewEntries)
+                        : bar.defaultEntries
+                }
+            }
+
+            // 3. Give Repeater & TintedImage 1 frame to rebuild & recalculate bar.width
+            PauseAnimation {
+                duration: 20
+            }
+
+            // 4. Snap X using the newly calculated width
+            PropertyAction {
+                target: bar
+                property: "x"
+            }
+
+            // 3. Slide back up and fade in simultaneously
+            ParallelAnimation {
+                NumberAnimation {
+                    target: bar
+                    property: "y"
+                    to: ui.sh * 0.96 - height
+                    duration: 500
+                    easing.type: Easing.OutQuad
+                }
+                NumberAnimation {
+                    target: bar
+                    property: "opacity"
+                    to: 1.0
+                    duration: 1000
+                    easing.type: Easing.InOutBack
+                }
+            }
+        }
+    }
+    ]
 
     Row {
         id: row

@@ -220,7 +220,9 @@ FocusScope {
         visible: root.helpOn && !root.optionsOpen
         entries: 
             root.gameViewOpen ?
-                [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "east", label: "Back" } ] :
+                (gameView.alphabetOpen ?
+                    [ { icon: "south", label: "Jump" }, { icon: "east", label: "Cancel" } ] :
+                    [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "east", label: "Back" } ]) :
                 [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "north", label: "Options" } ];
         x: (root.sw - width) / 2
         y: root.sh * 0.9375 - height
@@ -290,13 +292,27 @@ FocusScope {
     }
 
     function gameViewKeys(event) {
-        if (event.key === Qt.Key_Up)        { event.accepted = true; gameView.move(-1); play(sndScroll); }
+        if (gameView.alphabetOpen) { alphabetKeys(event); return; }
+        if (event.key === Qt.Key_Left)      { event.accepted = true; if (gameView.openAlphabet()) play(sndSelect); }
+        else if (event.key === Qt.Key_Up)   { event.accepted = true; gameView.move(-1); play(sndScroll); }
         else if (event.key === Qt.Key_Down) { event.accepted = true; gameView.move(1);  play(sndScroll); }
         else if (api.keys.isPageUp(event))   { event.accepted = true; gameView.jump(-10); play(sndScroll); }
         else if (api.keys.isPageDown(event)) { event.accepted = true; gameView.jump(10);  play(sndScroll); }
         else if (api.keys.isPrevPage(event)) { event.accepted = true; gameView.jumpLetter(-1); play(sndScroll); }
         else if (api.keys.isNextPage(event)) { event.accepted = true; gameView.jumpLetter(1);  play(sndScroll); }
         else if (!event.isAutoRepeat && api.keys.isCancel(event)) { event.accepted = true; closeGameView(); }
+    }
+
+    // While the alphabet strip is open it takes over the keys.
+    function alphabetKeys(event) {
+        if (event.key === Qt.Key_Up)        { event.accepted = true; gameView.alphabetMove(-1); play(sndScroll); }
+        else if (event.key === Qt.Key_Down) { event.accepted = true; gameView.alphabetMove(1);  play(sndScroll); }
+        else if (event.key === Qt.Key_Right || (!event.isAutoRepeat && api.keys.isAccept(event))) {
+            event.accepted = true; gameView.closeAlphabet(true); play(sndSelect);     // keep the new position
+        }
+        else if (!event.isAutoRepeat && api.keys.isCancel(event)) {
+            event.accepted = true; gameView.closeAlphabet(false); play(sndBack);      // back to where you were
+        }
     }
 
     function optionsKeys(event) {
