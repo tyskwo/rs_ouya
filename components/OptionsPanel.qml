@@ -57,6 +57,7 @@ Item {
                         text: modelData.label
                         color: index === panel.selected ? ui.colors.gamelistListTextlistSelectedColor : ui.colors.helpTextColor
                         font.family: ui.fontRegular
+                        font.weight: index === panel.selected ? Font.DemiBold : Font.Light
                         font.pixelSize: ui.sh * 0.036
                     }
                     Text {
@@ -66,6 +67,7 @@ Item {
                         text: (index === panel.selected ? "◀  " : "") + modelData.value + (index === panel.selected ? "  ▶" : "")
                         color: index === panel.selected ? ui.colors.gamelistListTextlistSelectedColor : ui.colors.helpTextColor
                         font.family: ui.fontRegular
+                        font.weight: index === panel.selected ? Font.DemiBold : Font.Light
                         font.pixelSize: ui.sh * 0.036
                     }
                 }

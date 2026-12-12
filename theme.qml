@@ -17,10 +17,12 @@ FocusScope {
     readonly property real sh: height
 
     // ---- fonts
-    FontLoader { id: fontLightLoader;   source: "assets/fonts/Asap-Regular.ttf" }
-    FontLoader { id: fontRegularLoader; source: "assets/fonts/CascadiaMono-Light.ttf" }
+    FontLoader { id: fontLightLoader;   source: "assets/fonts/CascadiaMono-Light.ttf" }
+    FontLoader { id: fontBoldLoader; source: "assets/fonts/CascadiaMono-SemiBold.ttf" }
+    FontLoader { id: fontRegularLoader; source: "assets/fonts/CascadiaMono-Regular.ttf" }
     FontLoader { id: fontLogoLoader;    source: "assets/fonts/Asap_Expanded-Black.ttf" }
     readonly property string fontLight: fontLightLoader.name
+    readonly property string fontBold: fontBoldLoader.name
     readonly property string fontRegular: fontRegularLoader.name
     readonly property string fontLogo: fontLogoLoader.name
 

@@ -134,6 +134,7 @@ Rectangle {
                     text: modelData.label
                     color: bar.ui.colors.helpTextColor
                     font.family: bar.ui.fontRegular
+                    font.weight: Font.Light
                     font.pixelSize: bar.textPx
                 }
             }

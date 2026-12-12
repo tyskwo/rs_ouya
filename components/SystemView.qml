@@ -115,6 +115,7 @@ Item {
         text: "No collections found"
         color: view.ui.colors.systemLogoColor
         font.family: view.ui.fontRegular
+        font.weight: Font.DemiBold
         font.pixelSize: view.height * 0.05
     }
 }

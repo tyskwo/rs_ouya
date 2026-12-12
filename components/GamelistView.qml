@@ -248,6 +248,7 @@ Item {
                 color: selected ? ui.colors.gamelistListTextlistSelectedColor
                                 : ui.colors.gamelistListTextlistUnselectedColor
                 font.family: ui.fontRegular
+                font.weight: selected ? Font.DemiBold : Font.Light
                 font.pixelSize: sh * ui.m.list
             }
         }
@@ -260,6 +261,7 @@ Item {
         text: "No games"
         color: ui.colors.gamelistListTextlistUnselectedColor
         font.family: ui.fontRegular
+        font.weight: Font.DemiBold
         font.pixelSize: sh * ui.m.list
         horizontalAlignment: basic ? Text.AlignHCenter : Text.AlignLeft
     }
@@ -299,6 +301,7 @@ Item {
                 lineHeight: ui.m.descSpacing
                 color: ui.colors.gamelistListDescriptionColor
                 font.family: ui.fontLight
+                font.weight: Font.Light
                 font.pixelSize: sh * ui.m.desc
             }
 
@@ -345,6 +348,7 @@ Item {
                     elide: Text.ElideRight
                     color: ui.colors.gamelistListMetadataColor
                     font.family: ui.fontRegular
+                    font.weight: Font.DemiBold
                     font.pixelSize: sh * ui.m.meta
                 }
             }
