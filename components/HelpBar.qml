@@ -23,6 +23,8 @@ Rectangle {
     ]
 
     property var entries: defaultEntries
+    // Set by the theme: true while the alphabet fast-scroll strip is open in the game view.
+    property bool alphabetOpen: false
 
     readonly property real textPx: ui.sh * ui.m.help * 0.7
 
@@ -33,6 +35,15 @@ Rectangle {
     visible: entries.length > 0
 
     states: [
+        // Listed first: the first state whose "when" is true wins.
+        State {
+            name: "alphabet"
+            when: bar.ui.gameViewOpen && bar.alphabetOpen
+            PropertyChanges {
+                target: bar
+                x: (ui.sw * 0.37514654 / 2) - width / 2
+            }
+        },
         State {
             name: "gameView"
             when: bar.ui.gameViewOpen
@@ -73,7 +84,7 @@ Rectangle {
             ScriptAction {
                 script: {
                     bar.entries = bar.ui.gameViewOpen
-                        ? (bar.ui.alphabetOpen ? bar.alphabetViewEntries : bar.gameViewEntries)
+                        ? (bar.alphabetOpen ? bar.alphabetViewEntries : bar.gameViewEntries)
                         : bar.defaultEntries
                 }
             }

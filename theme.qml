@@ -219,12 +219,7 @@ FocusScope {
     HelpBar {
         ui: root
         visible: root.helpOn && !root.optionsOpen
-        entries: 
-            root.gameViewOpen ?
-                (gameView.alphabetOpen ?
-                    [ { icon: "south", label: "Jump" }, { icon: "east", label: "Cancel" } ] :
-                    [ { icon: "south", label: "Select" }, { icon: "west", label: "Favorite" }, { icon: "east", label: "Back" } ]) :
-                [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "north", label: "Options" } ];
+        alphabetOpen: gameView.alphabetOpen
         x: (root.sw - width) / 2
         y: root.sh * 0.9375 - height
     }
