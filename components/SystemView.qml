@@ -27,7 +27,14 @@ Item {
         }
         lastCurrent = current;
     }
-    onTargetChanged: pos = target
+
+    property bool settled: true
+    Timer { id: settleTimer; interval: 320; onTriggered: view.settled = true }
+    onTargetChanged: {
+        pos = target;
+        settled = false;
+        settleTimer.restart();
+    }
     Behavior on pos { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
 
     function wrap(i) {
@@ -132,7 +139,7 @@ Item {
         label: coll ? coll.name : ""
         tint: view.ui.colors.systemLogoColor
 
-        opacity: view.pos === view.target ? 1 : 0
+        opacity: view.settled ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 
