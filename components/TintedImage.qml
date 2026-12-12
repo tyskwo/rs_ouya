@@ -33,5 +33,6 @@ Item {
         source: img
         color: Qt.rgba(root.tint.r, root.tint.g, root.tint.b, 1)
         opacity: root.tint.a
+        cached: true
     }
 }

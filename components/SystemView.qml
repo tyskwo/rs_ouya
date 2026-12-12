@@ -60,6 +60,9 @@ Item {
 
             onKeyChanged: useDefault = false
 
+                        readonly property bool tinted: view.ui.colors.systemArtSaturation <= 0
+            readonly property bool shaded: view.ui.dimLevel > 0 && dim > 0
+
             height: view.height
             width: view.height * view.stripAspect
             x: view.width / 2 + rel * view.pitch - width / 2
@@ -67,9 +70,9 @@ Item {
             y: 0
             opacity: Qt.color(view.ui.colors.systemArtColor).a
 
-            layer.enabled: view.ui.dimLevel > 0
-            layer.smooth: true
-            layer.effect: BrightnessContrast { brightness: -strip.dim }
+            // Strips that are off the edge of the screen are not drawn at all
+            // (their artwork still loads, so it is ready when they scroll in).
+            visible: x < view.width && x + width > 0
 
             Image {
                 id: art
@@ -78,18 +81,37 @@ Item {
                 fillMode: Image.PreserveAspectFit
                 asynchronous: true
                 smooth: false          // keep the pixel art crisp
-                visible: view.ui.colors.systemArtSaturation > 0
+                // Decode at the size it is drawn at, not the full 454x1080.
+                sourceSize.height: Math.max(1, Math.round(strip.height))
+                // Hidden whenever a shader below is drawing it instead.
+                visible: !strip.tinted && !strip.shaded
                 onStatusChanged: if (status === Image.Error) strip.useDefault = true
             }
 
-            // Famicom-style monochrome tint (saturation 0 + a tint color)
-            Colorize {
+            // Dimming for unfocused strips. The effect reads the Image's texture
+            // directly, so there is no per-strip offscreen buffer (layer.enabled)
+            // and the focused strip skips the shader altogether.
+            BrightnessContrast {
                 anchors.fill: art
                 source: art
-                visible: view.ui.colors.systemArtSaturation <= 0
-                hue: Qt.color(view.ui.colors.systemArtColor).hslHue
-                saturation: Qt.color(view.ui.colors.systemArtColor).hslSaturation
-                lightness: 0.0
+                visible: !strip.tinted && strip.shaded
+                brightness: -strip.dim
+            }
+
+            // Famicom-style monochrome tint (saturation 0 + a tint color).
+            // Only created when the color scheme asks for it.
+            Loader {
+                anchors.fill: art
+                active: strip.tinted
+                sourceComponent: Colorize {
+                    anchors.fill: parent
+                    source: art
+                    hue: Qt.color(view.ui.colors.systemArtColor).hslHue
+                    saturation: Qt.color(view.ui.colors.systemArtColor).hslSaturation
+                    lightness: 0.0
+                    layer.enabled: strip.shaded
+                    layer.effect: BrightnessContrast { brightness: -strip.dim }
+                }
             }
         }
     }
