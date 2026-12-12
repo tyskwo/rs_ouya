@@ -120,7 +120,7 @@ FocusScope {
                     anchors.centerIn: parent
                     text: modelData
                     font.pixelSize: 14
-                    font.weight: isSelected ? Font.DemiBold : Font.Light
+                    font.weight: isSelected ? Font.Bold : Font.Light
                     color: isSelected ? "#141820" : (hasGames ? "#FFFFFF" : "#44FFFFFF")
                 }
             }

@@ -62,7 +62,7 @@ Item {
                         anchors.centerIn: parent
                         text: modelData
                         font.family: root.ui.fontRegular
-                        font.weight: parent.selected ? Font.DemiBold : Font.Light
+                        font.weight: parent.selected ? Font.Bold : Font.Light
                         font.pixelSize: parent.height * 0.7
                         color: parent.selected ? root.ui.colors.gamelistListTextlistSelectedColor
                                                : root.ui.colors.gamelistListMetadataColor

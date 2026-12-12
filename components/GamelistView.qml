@@ -250,7 +250,7 @@ Item {
                 color: selected ? ui.colors.gamelistListTextlistSelectedColor
                                 : ui.colors.gamelistListTextlistUnselectedColor
                 font.family: ui.fontRegular
-                font.weight: selected ? Font.DemiBold : Font.Light
+                font.weight: selected ? Font.Bold : Font.Light
                 font.pixelSize: sh * ui.m.list
             }
             // favorite marker at the right end of the row
@@ -276,7 +276,7 @@ Item {
         text: "No games"
         color: ui.colors.gamelistListTextlistUnselectedColor
         font.family: ui.fontRegular
-        font.weight: Font.DemiBold
+        font.weight: Font.Bold
         font.pixelSize: sh * ui.m.list
         horizontalAlignment: basic ? Text.AlignHCenter : Text.AlignLeft
     }
@@ -366,7 +366,7 @@ Item {
                     elide: Text.ElideRight
                     color: ui.colors.gamelistListMetadataColor
                     font.family: ui.fontRegular
-                    font.weight: Font.DemiBold
+                    font.weight: Font.Bold
                     font.pixelSize: sh * ui.m.meta
                 }
             }
