@@ -94,6 +94,31 @@ FocusScope {
     function savedIndex(coll) { return load("abn.gi." + coll.shortName, 0); }
     function saveIndex(coll, i) { api.memory.set("abn.gi." + coll.shortName, i); }
 
+    // ---- favorites
+    // Real games: game.favorite is a writable Pegasus property, so setting it is what saves a favorite.
+    // Demo games are plain objects that QML cannot watch, so their favorites are kept here (and remembered).
+    property var demoFavorites: load("abn.demoFavs", {})
+
+    function isFavorite(g) {
+        if (!g) return false;
+        return useDemo ? demoFavorites[g.title] === true : g.favorite === true;
+    }
+    // Flips the favorite state of a game and returns the new state.
+    function toggleFavorite(g) {
+        if (!g) return false;
+        var now = !isFavorite(g);
+        if (useDemo) {
+            var f = {};
+            for (var k in demoFavorites) f[k] = demoFavorites[k];     // copy, so bindings notice the change
+            if (now) f[g.title] = true; else delete f[g.title];
+            demoFavorites = f;
+            api.memory.set("abn.demoFavs", f);
+        } else {
+            g.favorite = now;
+        }
+        return now;
+    }
+
     property double lastMoveMs: 0
     function moveCollection(delta, repeating) {
         var n = collections.count;
@@ -198,7 +223,7 @@ FocusScope {
             root.gameViewOpen ?
                 (gameView.alphabetOpen ?
                     [ { icon: "south", label: "Jump" }, { icon: "east", label: "Cancel" } ] :
-                    [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "east", label: "Back" } ]) :
+                    [ { icon: "south", label: "Select" }, { icon: "west", label: "Favorite" }, { icon: "east", label: "Back" } ]) :
                 [ { icon: "south", label: "Select" }, { icon: "west", label: "Random" }, { icon: "north", label: "Options" } ];
         x: (root.sw - width) / 2
         y: root.sh * 0.9375 - height
@@ -276,6 +301,10 @@ FocusScope {
         else if (api.keys.isPageDown(event)) { event.accepted = true; gameView.jump(10);  play(sndScroll); }
         else if (api.keys.isPrevPage(event)) { event.accepted = true; gameView.jumpLetter(-1); play(sndScroll); }
         else if (api.keys.isNextPage(event)) { event.accepted = true; gameView.jumpLetter(1);  play(sndScroll); }
+        else if (!event.isAutoRepeat && api.keys.isDetails(event)) {
+            event.accepted = true;
+            if (gameView.game) play(toggleFavorite(gameView.game) ? sndSelect : sndBack);
+        }
         else if (!event.isAutoRepeat && api.keys.isCancel(event)) { event.accepted = true; closeGameView(); }
     }
 

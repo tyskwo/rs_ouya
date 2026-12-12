@@ -229,6 +229,8 @@ Item {
             width: list.width
             height: rowH
             readonly property bool selected: ListView.isCurrentItem
+            readonly property bool favorite: ui.isFavorite(modelData)
+            readonly property real badgeSize: height * 0.62
 
             Rectangle {
                 anchors.fill: parent
@@ -240,7 +242,7 @@ Item {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.leftMargin: sw * 0.0094
-                anchors.rightMargin: sw * 0.0094
+                anchors.rightMargin: sw * 0.0094 + (favorite ? badgeSize + sw * 0.005 : 0)
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title
                 elide: Text.ElideRight
@@ -250,6 +252,19 @@ Item {
                 font.family: ui.fontRegular
                 font.weight: selected ? Font.DemiBold : Font.Light
                 font.pixelSize: sh * ui.m.list
+            }
+            // favorite marker at the right end of the row
+            Image {
+                visible: favorite
+                anchors.right: parent.right
+                anchors.rightMargin: sw * 0.0094
+                anchors.verticalCenter: parent.verticalCenter
+                width: badgeSize; height: badgeSize
+                source: Qt.resolvedUrl("../assets/images/badge-favorite.svg")
+                sourceSize.height: Math.round(height * 2)
+                fillMode: Image.PreserveAspectFit
+                asynchronous: true
+                mipmap: true
             }
         }
     }
@@ -273,14 +288,17 @@ Item {
         visible: hasMeta && game !== null
 
         // favorite badge
-        TintedImage {
-            visible: game && game.favorite
+        Image {
+            visible: ui.isFavorite(game)
             x: sw * 0.41031653
-            y: sh * 0.63541667
+            y: sh * 0.63541667 - height / 2
             width: sh * 0.075
             height: sh * 0.075
             source: Qt.resolvedUrl("../assets/images/badge-favorite.svg")
-            tint: ui.colors.gamelistListMetadataColor
+            sourceSize.height: Math.round(height * 2)
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+            mipmap: true
         }
 
         // description (auto-scrolls when it overflows)
