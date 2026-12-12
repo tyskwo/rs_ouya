@@ -41,7 +41,7 @@ Item {
 
     // ---- artwork strips
     Repeater {
-        model: view.count > 0 ? 11 : 0
+        model: view.count > 0 ? 15 : 0
 
         delegate: Item {
             id: strip
@@ -49,7 +49,7 @@ Item {
             // Each delegate keeps a stable slot and only changes collection while it is
             // far off-screen, so artwork never reloads (and flashes) in view.
             readonly property int basePos: Math.floor(view.pos)
-            readonly property int slot: ((index - basePos + 5) % 11 + 11) % 11 - 5
+            readonly property int slot: ((index - basePos + 7) % 15 + 15) % 15 - 7
             readonly property int collIdx: view.wrap(basePos + slot)
             readonly property real rel: basePos + slot - view.pos
             readonly property real dist: Math.abs(rel)
@@ -60,7 +60,7 @@ Item {
 
             onKeyChanged: useDefault = false
 
-                        readonly property bool tinted: view.ui.colors.systemArtSaturation <= 0
+            readonly property bool tinted: view.ui.colors.systemArtSaturation <= 0
             readonly property bool shaded: view.ui.dimLevel > 0 && dim > 0
 
             height: view.height
@@ -68,8 +68,11 @@ Item {
             x: view.width / 2 + rel * view.pitch - width / 2
             z: 100 - Math.round(dist * 10)
             y: 0
-            opacity: Qt.color(view.ui.colors.systemArtColor).a
-
+            
+            // Artwork fades in when it finishes decoding instead of popping in.
+            property real fade: art.status === Image.Ready ? 1 : 0
+            Behavior on fade { NumberAnimation { duration: 150 } }
+            opacity: Qt.color(view.ui.colors.systemArtColor).a * fade
             // Strips that are off the edge of the screen are not drawn at all
             // (their artwork still loads, so it is ready when they scroll in).
             visible: x < view.width && x + width > 0

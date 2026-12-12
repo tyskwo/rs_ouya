@@ -30,6 +30,7 @@ Item {
         radius: 16.0
         color: "#80000000"
         transparentBorder: true
+        cached: true          // render the blur once, not on every carousel frame
     }
 
     Text {
