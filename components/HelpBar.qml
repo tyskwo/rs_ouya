@@ -65,15 +65,15 @@ Rectangle {
         reversible: false
         SequentialAnimation {
             ParallelAnimation {
-                NumberAnimation { target: bar; property: "y"; to: ui.sh + height + 100; duration: 90; easing.type: Easing.InQuad }
-                NumberAnimation { target: bar; property: "opacity"; to: 0.0; duration: 90; easing.type: Easing.InQuad }
+                NumberAnimation { target: bar; property: "y"; to: ui.sh + height + 100; duration: 150; easing.type: Easing.InQuad }
+                NumberAnimation { target: bar; property: "opacity"; to: 0.0; duration: 60; easing.type: Easing.InQuad }
             }
             ScriptAction { script: bar.entries = bar.alphabetOpen ? bar.alphabetViewEntries : bar.gameViewEntries }
             PauseAnimation { duration: 20 }
             PropertyAction { target: bar; property: "x" }
             ParallelAnimation {
-                NumberAnimation { target: bar; property: "y"; to: ui.sh * 0.96 - height; duration: 180; easing.type: Easing.OutQuad }
-                NumberAnimation { target: bar; property: "opacity"; to: 1.0; duration: 180; easing.type: Easing.OutQuad }
+                NumberAnimation { target: bar; property: "y"; to: ui.sh * 0.96 - height; duration: 60; easing.type: Easing.OutQuad }
+                NumberAnimation { target: bar; property: "opacity"; to: 1.0; duration: 150; easing.type: Easing.InQuad }
             }
         }
     },
@@ -83,15 +83,15 @@ Rectangle {
         reversible: false
         SequentialAnimation {
             ParallelAnimation {
-                NumberAnimation { target: bar; property: "y"; to: ui.sh + height + 100; duration: 90; easing.type: Easing.InQuad }
-                NumberAnimation { target: bar; property: "opacity"; to: 0.0; duration: 90; easing.type: Easing.InQuad }
+                NumberAnimation { target: bar; property: "y"; to: ui.sh + height + 100; duration: 150; easing.type: Easing.InQuad }
+                NumberAnimation { target: bar; property: "opacity"; to: 0.0; duration: 60; easing.type: Easing.InQuad }
             }
             ScriptAction { script: bar.entries = bar.alphabetOpen ? bar.alphabetViewEntries : bar.gameViewEntries }
             PauseAnimation { duration: 20 }
             PropertyAction { target: bar; property: "x" }
             ParallelAnimation {
-                NumberAnimation { target: bar; property: "y"; to: ui.sh * 0.96 - height; duration: 180; easing.type: Easing.OutQuad }
-                NumberAnimation { target: bar; property: "opacity"; to: 1.0; duration: 180; easing.type: Easing.OutQuad }
+                NumberAnimation { target: bar; property: "y"; to: ui.sh * 0.96 - height; duration: 60; easing.type: Easing.OutQuad }
+                NumberAnimation { target: bar; property: "opacity"; to: 1.0; duration: 150; easing.type: Easing.InQuad }
             }
         }
     },
