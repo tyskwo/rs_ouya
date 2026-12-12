@@ -98,6 +98,8 @@ function build(base) {
             playTime: r[4] * 60,
             playCount: r[4] > 0 ? 1 + (r[4] % 9) : 0,
             favorite: false,
+            // games with no play time were never played; the rest were played 0-59 days ago
+            lastPlayed: r[4] > 0 ? new Date(Date.now() - ((i * 37) % 60) * 86400000) : null,
             summary: summary,
             // every third game gets a long description, to exercise the scrolling box
             description: (i % 3 === 0) ? summary + extra : summary,

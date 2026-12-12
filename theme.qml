@@ -35,6 +35,13 @@ FocusScope {
     property bool   soundOn:       load("abn.sound", true)
     property real   dimLevel:      load("abn.dim", 0.5)     // 0 = off; how dark unfocused systems get
     property string variantId:     load("abn.variant", "metadata-cover")   // game list layout
+    // Performance mode: turns off the costly polish (dimming, logo shadow, flatten-while-zooming)
+    // and shortens the animations, for slow hardware.
+    property bool   perfMode:      load("abn.perf", false)
+    property string sortId:        load("abn.sort", "title")       // game list order (see T.sortOrder)
+    property int    ssMinutes:     load("abn.ss", 5)               // idle minutes before the screensaver; 0 = off
+    readonly property var ssChoices: [0, 2, 5, 10]
+    readonly property real effectiveDim: perfMode ? 0 : dimLevel
 
     onColorSchemeIdChanged: api.memory.set("abn.color", colorSchemeId)
     onHelpOnChanged:        api.memory.set("abn.help", helpOn)
@@ -42,6 +49,9 @@ FocusScope {
     onSoundOnChanged:       api.memory.set("abn.sound", soundOn)
     onDimLevelChanged:      api.memory.set("abn.dim", dimLevel)
     onVariantIdChanged:     api.memory.set("abn.variant", variantId)
+    onPerfModeChanged:      api.memory.set("abn.perf", perfMode)
+    onSortIdChanged:        api.memory.set("abn.sort", sortId)
+    onSsMinutesChanged:     { api.memory.set("abn.ss", ssMinutes); armIdle(); }
 
     // Folder name under assets/ holding the system artwork strips.
     // Other sets from the full port (artwork, artwork-outline) work if you copy them in
@@ -91,8 +101,11 @@ FocusScope {
     onCollectionIndexChanged: api.memory.set("abn.collection", collectionIndex)
 
     function systemKey(coll) { return coll ? T.systemKey(coll.shortName, coll.name) : ""; }
-    function savedIndex(coll) { return load("abn.gi." + coll.shortName, 0); }
-    function saveIndex(coll, i) { api.memory.set("abn.gi." + coll.shortName, i); }
+    // The list position is remembered separately for each sort order (an index means something
+    // different in each one). Title order keeps the original key.
+    function indexKey(coll) { return "abn.gi." + coll.shortName + (sortId === "title" ? "" : "." + sortId); }
+    function savedIndex(coll) { return load(indexKey(coll), 0); }
+    function saveIndex(coll, i) { api.memory.set(indexKey(coll), i); }
 
     // ---- favorites
     // Real games: game.favorite is a writable Pegasus property, so setting it is what saves a favorite.
@@ -143,6 +156,55 @@ FocusScope {
     SoundEffect { id: sndScroll; source: "assets/sounds/scroll.wav" }
     function play(effect) { if (soundOn) effect.play(); }
 
+    // ---- screensaver
+    // Starts after ssMinutes without a key press; the next key press only wakes it.
+    property bool screensaverOn: false
+    Timer { id: idleTimer; interval: Math.max(1, root.ssMinutes * 60000); onTriggered: root.screensaverOn = true }
+    function armIdle() {
+        if (ssMinutes > 0 && !launching && !screensaverOn) idleTimer.restart(); else idleTimer.stop();
+    }
+    onLaunchingChanged: armIdle()
+    function wake() { screensaverOn = false; armIdle(); }
+
+    // ---- launching a game
+    // Pegasus reloads the theme when the player comes back from a game, so the overlay clears
+    // itself then. "abn.resume" makes the theme reopen the game view after that reload.
+    property bool launching: false
+    property var  launchTarget: null
+
+    function launchGame(g) {
+        if (!g || launching) return;
+        launchTarget = g;
+        launching = true;
+        play(sndSelect);
+        if (!useDemo) api.memory.set("abn.resume", true);
+        launchDelay.restart();       // give the overlay a moment to paint before Pegasus takes over
+        launchGuard.restart();
+    }
+    function launchFinished() {
+        launching = false;
+        launchTarget = null;
+        api.memory.set("abn.resume", false);
+    }
+    Timer { id: launchDelay; interval: 350; onTriggered: if (root.launchTarget) root.launchTarget.launch() }
+    // If we are still in the foreground well after launching, the launch failed or was cancelled
+    // (e.g. Pegasus' file picker), so drop the overlay. Demo games just "launch" for a moment.
+    Timer {
+        id: launchGuard
+        interval: root.useDemo ? 1800 : 12000
+        onTriggered: {
+            if (root.useDemo || Qt.application.state === Qt.ApplicationActive) root.launchFinished();
+        }
+    }
+
+    Component.onCompleted: {
+        armIdle();
+        if (load("abn.resume", false)) {
+            api.memory.set("abn.resume", false);
+            Qt.callLater(function () { if (collection) { gameViewOpen = true; systemChosen(collection, collectionIndex); } });
+        }
+    }
+
     // ==================================================================
     //  GAME VIEW HOOK
     //  The user picked a system (Accept on the system view).
@@ -171,7 +233,7 @@ FocusScope {
     //  single value, pressing Back halfway through reverses smoothly.
     //  Tweak the three numbers below to change the feel.
     // ==================================================================
-    readonly property int  zoomDuration: 450     // ms
+    readonly property int  zoomDuration: perfMode ? 250 : 450     // ms
     readonly property real systemZoom:   1.8     // how large the system view gets before it is covered
     readonly property real gameZoomFrom: 0.8     // size the game view starts from (and shrinks back to)
 
@@ -206,7 +268,7 @@ FocusScope {
             opacity: Math.max(0, Math.min(1, (root.t - 0.25) / 0.5))
             visible: root.t > 0
             // Flatten into one image while fading, so overlapping parts do not show through each other.
-            layer.enabled: root.transitioning
+            layer.enabled: root.transitioning && !root.perfMode
         }
     }
 
@@ -232,6 +294,21 @@ FocusScope {
         selected: root.optionsRow
     }
 
+    // ---- screensaver (above everything)
+    ScreenSaver {
+        ui: root
+        z: 6000
+        active: root.screensaverOn
+    }
+
+    // ---- shown while a game is starting (above everything, including the help bar)
+    LaunchOverlay {
+        ui: root
+        z: 5000
+        game: root.launchTarget
+        shown: root.launching
+    }
+
     readonly property var dimLevels: [0, 0.7, 0.77, 0.85]
     readonly property var dimLabels: ["Off", "Low", "Medium", "High"]
     function dimIndex() {
@@ -248,7 +325,10 @@ FocusScope {
         { label: "Font Size",          value: fontSizeId },
         { label: "Navigation Sounds",  value: soundOn ? "On" : "Off" },
         { label: "Demo Data",          value: demoOn ? "On" : (api.collections.count === 0 ? "On (no collections found)" : "Off") },
-        { label: "Game List Layout",   value: T.variant(variantId).label }
+        { label: "Game List Layout",   value: T.variant(variantId).label },
+        { label: "Performance Mode",   value: perfMode ? "On" : "Off" },
+        { label: "Game Sort Order",    value: T.sortLabels[sortId] },
+        { label: "Screensaver",        value: ssMinutes === 0 ? "Off" : ssMinutes + " min" }
     ]
 
     function cycleIds(ids, current, delta) {
@@ -265,12 +345,18 @@ FocusScope {
         case 4: soundOn = !soundOn; break;
         case 5: demoOn = !demoOn; break;
         case 6: variantId = cycleIds(T.variants.map(function (v) { return v.id; }), variantId, delta); break;
+        case 7: perfMode = !perfMode; break;
+        case 8: sortId = cycleIds(T.sortOrder, sortId, delta); break;
+        case 9: ssMinutes = ssChoices[(ssChoices.indexOf(ssMinutes) + delta + ssChoices.length) % ssChoices.length]; break;
         }
         play(sndScroll);
     }
 
     // ---- keys
     Keys.onPressed: {
+        if (screensaverOn) { event.accepted = true; if (!event.isAutoRepeat) wake(); return; }
+        armIdle();
+        if (launching) { event.accepted = true; return; }     // ignore input while a game is starting
         if (optionsOpen) { optionsKeys(event); return; }
         if (gameViewOpen) { gameViewKeys(event); return; }
         if (!event.isAutoRepeat && api.keys.isFilters(event)) {
@@ -296,13 +382,11 @@ FocusScope {
         else if (api.keys.isPageDown(event)) { event.accepted = true; gameView.jump(10);  play(sndScroll); }
         else if (api.keys.isPrevPage(event)) { event.accepted = true; gameView.jumpLetter(-1); play(sndScroll); }
         else if (api.keys.isNextPage(event)) { event.accepted = true; gameView.jumpLetter(1);  play(sndScroll); }
+        else if (!event.isAutoRepeat && api.keys.isAccept(event)) { event.accepted = true; launchGame(gameView.game); }
+        else if (!event.isAutoRepeat && api.keys.isFilters(event)) { event.accepted = true; if (gameView.randomGame()) play(sndQuick); }
         else if (!event.isAutoRepeat && api.keys.isDetails(event)) {
             event.accepted = true;
             if (gameView.game) play(toggleFavorite(gameView.game) ? sndSelect : sndBack);
-        }
-        else if (!event.isAutoRepeat && api.keys.isAccept(event)) {
-            event.accepted = true;
-            if (gameView.game) gameView.game.launch();
         }
         else if (!event.isAutoRepeat && api.keys.isCancel(event)) { event.accepted = true; closeGameView(); }
     }

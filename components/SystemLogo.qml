@@ -25,15 +25,19 @@ Item {
         horizontalAlignment: root.horizontalAlignment
     }
 
-    DropShadow {
+    // The drop shadow is one of the costlier effects, so Performance Mode leaves it out.
+    Loader {
         anchors.fill: logo
-        source: logo
-        horizontalOffset: 8
-        verticalOffset: 8
-        radius: 16.0
-        color: "#80000000"
-        transparentBorder: true
-        cached: true          // render the blur once, not on every carousel frame
+        active: !root.ui.perfMode
+        sourceComponent: DropShadow {
+            source: logo
+            horizontalOffset: 8
+            verticalOffset: 8
+            radius: 16.0
+            color: "#80000000"
+            transparentBorder: true
+            cached: true          // render the blur once, not on every carousel frame
+        }
     }
 
     Text {

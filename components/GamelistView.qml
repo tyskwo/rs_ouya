@@ -13,7 +13,24 @@ Item {
 
     // Games come from the demo list when demo platforms are in use, otherwise from Pegasus.
     // Pegasus models have get(i); the demo list is a plain array.
-    readonly property var games: ui.useDemo ? ui.demoGames : (collection ? collection.games : null)
+    // In title order this is the Pegasus model (or demo array) as is. For other sort orders it is
+    // a sorted JS array built from it (rebuilt when the sort, data source or system changes).
+    property var games: null
+    function rebuildGames() {
+        var base = ui.useDemo ? ui.demoGames : (collection ? collection.games : null);
+        if (!base) { games = null; return; }
+        if (ui.sortId === "title") { games = base; return; }
+        var n = base.count !== undefined ? base.count : base.length;
+        var arr = [];
+        for (var i = 0; i < n; i++) arr.push(base.get ? base.get(i) : base[i]);
+        games = T.sortGames(arr, ui.sortId);
+    }
+    Connections {
+        target: ui
+        onUseDemoChanged: { view.restoring = true; view.rebuildGames(); Qt.callLater(view.restore); }
+        // switching sort order: rebuild the list, then go back to the position saved for that order
+        onSortIdChanged: { view.restoring = true; view.rebuildGames(); Qt.callLater(view.restore); }
+    }
     function gameAt(i) { return games ? (games.get ? games.get(i) : games[i]) : null; }
 
     readonly property int count: list.count
@@ -44,8 +61,8 @@ Item {
         list.positionViewAtIndex(list.currentIndex, ListView.Center);
         restoring = false;
     }
-    onCollectionChanged: { alphabetOpen = false; Qt.callLater(restore); }
-    Component.onCompleted: { restore();  }
+    onCollectionChanged: { alphabetOpen = false; restoring = true; rebuildGames(); Qt.callLater(restore); }
+    Component.onCompleted: { rebuildGames(); restore(); }
 
     function move(delta) {
         if (list.count === 0) return;
@@ -57,6 +74,7 @@ Item {
     }
     function jumpLetter(dir) {
         if (list.count === 0) return;
+        if (ui.sortId !== "title") { jump(dir * 25); return; }    // letters mean nothing in other sort orders
         var i = list.currentIndex;
         var start = T.firstLetter(gameAt(i).title);
         for (var n = 0; n < list.count; n++) {
@@ -92,8 +110,17 @@ Item {
     readonly property real alphabetStripW: sw * 0.062
     readonly property real alphabetShift: alphabetStripW * alphabetReveal
 
+    // Jump to a random game (never the one already selected).
+    function randomGame() {
+        if (list.count < 2) return false;
+        var i;
+        do { i = Math.floor(Math.random() * list.count); } while (i === list.currentIndex);
+        list.currentIndex = i;
+        return true;
+    }
+
     function openAlphabet() {
-        if (list.count === 0) return false;
+        if (list.count === 0 || ui.sortId !== "title") return false;    // the strip only makes sense in A-Z order
         var starts = {};
         for (var i = 0; i < list.count; i++) {
             var l = T.firstLetter(gameAt(i).title);
@@ -343,24 +370,27 @@ Item {
             }
         }
 
-        // icon + text rows
+        // icon + text rows, evenly spaced around the middle of the description box
         Repeater {
             model: [
-                { icon: "icon-release-date", y: 0.76041667, text: T.formatDate(game) },
-                { icon: "icon-players",      y: 0.82291667, text: T.formatPlayers(game) },
-                { icon: "icon-playtime",     y: 0.88541667, text: T.formatPlayTime(game ? game.playTime : 0) }
+                { icon: "icon-release-date", text: T.formatDate(game) },
+                { icon: "icon-players",      text: T.formatPlayers(game) },
+                { icon: "icon-playtime",     text: T.formatPlayTime(game ? game.playTime : 0) },
+                { icon: "icon-last-played",  text: T.formatLastPlayed(game) },
+                { icon: "icon-play-count",   text: T.formatPlayCount(game ? game.playCount : 0) }
             ]
             delegate: Item {
+                readonly property real rowY: 0.82291667 + (index - 2) * 0.0535
                 TintedImage {
                     x: sw * 0.82063306
-                    y: sh * modelData.y - height / 2
-                    width: sh * 0.05; height: sh * 0.05
+                    y: sh * rowY - height / 2
+                    width: sh * 0.042; height: sh * 0.042
                     source: Qt.resolvedUrl("../assets/images/" + modelData.icon + ".svg")
                     tint: ui.colors.gamelistListMetadataIconColor
                 }
                 Text {
                     x: sw * 0.86049238
-                    y: sh * modelData.y - height / 2
+                    y: sh * rowY - height / 2
                     width: sw * 0.12
                     text: modelData.text
                     elide: Text.ElideRight

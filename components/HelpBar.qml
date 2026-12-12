@@ -15,6 +15,7 @@ Rectangle {
     readonly property var gameViewEntries: [
         { icon: "south", label: "Select" },
         { icon: "west", label: "Favorite" },
+        { icon: "north", label: "Random" },
         { icon: "east", label: "Home" }
     ]
     readonly property var alphabetViewEntries: [
@@ -162,6 +163,8 @@ Rectangle {
     Row {
         id: row
         anchors.centerIn: parent
+        // Shrink to fit if the entries are wider than the bar (e.g. four entries, or a large font).
+        scale: Math.min(1, (bar.width - bar.ui.sw * 0.02) / implicitWidth)
         spacing: bar.ui.sw * 0.014
 
         Repeater {

@@ -123,9 +123,52 @@ function formatPlayTime(seconds) {
     var h = Math.floor(m / 60);
     return h + "h " + pad(m % 60) + "m";
 }
+function formatLastPlayed(game) {
+    var t = timeOf(game ? game.lastPlayed : null);
+    if (!t) return "Never";
+    var days = Math.floor((Date.now() - t) / 86400000);
+    if (days <= 0) return "Today";
+    if (days === 1) return "Yesterday";
+    if (days < 14) return days + " days ago";
+    if (days < 60) return Math.floor(days / 7) + " weeks ago";
+    var d = new Date(t);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function formatPlayCount(n) { return !n ? "Never" : n === 1 ? "Once" : n + " times"; }
 function formatPlayers(game) { return game && game.players > 0 ? "" + game.players : "Not Set"; }
 
 function firstLetter(title) {
     var c = String(title || "").charAt(0).toUpperCase();
     return (c >= "A" && c <= "Z") ? c : "#";
+}
+
+
+// ---- game sorting
+// Pegasus (and the demo list) already give games in title order, so "title" needs no work.
+var sortOrder = ["title", "release", "lastPlayed", "playCount"];
+var sortLabels = {
+    "title": "Title (A-Z)",
+    "release": "Release Year (Newest)",
+    "lastPlayed": "Last Played",
+    "playCount": "Most Played"
+};
+function timeOf(d) {
+    if (!d) return 0;
+    var t = d.getTime ? d.getTime() : Date.parse(d);
+    return isNaN(t) ? 0 : t;
+}
+function sortKey(game, id) {
+    if (id === "release") return (game.releaseYear || 0) * 10000 + (game.releaseMonth || 0) * 100 + (game.releaseDay || 0);
+    if (id === "lastPlayed") return timeOf(game.lastPlayed);
+    if (id === "playCount") return game.playCount || 0;
+    return 0;
+}
+// Returns a new array: biggest key first (newest / most recent / most played), and games with no
+// value (key 0) last. Ties keep their original (title) order.
+function sortGames(list, id) {
+    if (id === "title" || sortOrder.indexOf(id) < 0) return list;
+    var deco = [];
+    for (var i = 0; i < list.length; i++) deco.push({ g: list[i], i: i, k: sortKey(list[i], id) });
+    deco.sort(function (a, b) { return (b.k - a.k) || (a.i - b.i); });
+    return deco.map(function (d) { return d.g; });
 }

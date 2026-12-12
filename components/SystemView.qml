@@ -29,13 +29,14 @@ Item {
     }
 
     property bool settled: true
-    Timer { id: settleTimer; interval: 320; onTriggered: view.settled = true }
+    Timer { id: settleTimer; interval: view.slideMs + 60; onTriggered: view.settled = true }
     onTargetChanged: {
         pos = target;
         settled = false;
         settleTimer.restart();
     }
-    Behavior on pos { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+    readonly property int slideMs: ui.perfMode ? 160 : 260      // shorter slide = fewer frames to draw
+    Behavior on pos { NumberAnimation { duration: view.slideMs; easing.type: Easing.OutCubic } }
 
     function wrap(i) {
         return count > 0 ? ((i % count) + count) % count : 0;
@@ -60,7 +61,7 @@ Item {
             readonly property int collIdx: view.wrap(basePos + slot)
             readonly property real rel: basePos + slot - view.pos
             readonly property real dist: Math.abs(rel)
-            readonly property real dim: view.ui.dimLevel * Math.min(1, dist)
+            readonly property real dim: view.ui.effectiveDim * Math.min(1, dist)
             readonly property var coll: view.ui.collections.get(collIdx)
             readonly property string key: coll ? view.ui.systemKey(coll) : ""
             property bool useDefault: false
@@ -68,7 +69,7 @@ Item {
             onKeyChanged: useDefault = false
 
             readonly property bool tinted: view.ui.colors.systemArtSaturation <= 0
-            readonly property bool shaded: view.ui.dimLevel > 0 && dim > 0
+            readonly property bool shaded: view.ui.effectiveDim > 0 && dim > 0
 
             height: view.height
             width: view.height * view.stripAspect
@@ -78,7 +79,7 @@ Item {
 
             // Artwork fades in when it finishes decoding instead of popping in.
             property real fade: art.status === Image.Ready ? 1 : 0
-            Behavior on fade { NumberAnimation { duration: 150 } }
+            Behavior on fade { enabled: !view.ui.perfMode; NumberAnimation { duration: 150 } }
             opacity: Qt.color(view.ui.colors.systemArtColor).a * fade
             // Strips that are off the edge of the screen are not drawn at all
             // (their artwork still loads, so it is ready when they scroll in).
