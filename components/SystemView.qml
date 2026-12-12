@@ -127,7 +127,8 @@ Item {
     }
 
     // ---- selected system logo
-    SystemLogo {
+        SystemLogo {
+        id: logoItem
         ui: view.ui
         z: 1000                      // strips use z up to 100; keep the logo above them
         readonly property var coll: view.count > 0 ? view.ui.collections.get(view.current) : null
@@ -135,11 +136,26 @@ Item {
         height: view.height * 0.35
         x: view.width / 2 - width / 2
         y: view.height * view.ui.artworkInfo.logoY - height / 2
-        key: coll ? view.ui.systemKey(coll) : ""
-        label: coll ? coll.name : ""
         tint: view.ui.colors.systemLogoColor
 
-        opacity: view.settled ? 1 : 0
+        // The logo only changes contents while it is fully invisible, and only fades
+        // back in once the carousel is still and the new artwork has loaded. That way
+        // you never see it half-loaded, blank or mid-swap.
+        readonly property string wantKey: coll ? view.ui.systemKey(coll) : ""
+        readonly property string wantLabel: coll ? coll.name : ""
+        property string shownKey: wantKey
+        property string shownLabel: wantLabel
+        key: shownKey
+        label: shownLabel
+
+        function sync() {
+            if (opacity === 0) { shownKey = wantKey; shownLabel = wantLabel; }
+        }
+        onWantKeyChanged: sync()
+        onWantLabelChanged: sync()
+        onOpacityChanged: sync()
+
+        opacity: (view.settled && shownKey === wantKey && shownLabel === wantLabel && ready) ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 

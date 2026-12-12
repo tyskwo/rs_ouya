@@ -12,6 +12,9 @@ Item {
     property color tint: "white"
     property int verticalAlignment: Image.AlignVCenter
     property int horizontalAlignment: Image.AlignHCenter
+    
+    // false while the SVG is still being rasterized
+    readonly property bool ready: key.length === 0 || logo.status !== Image.Loading
 
     TintedImage {
         id: logo
