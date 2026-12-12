@@ -68,7 +68,7 @@ Item {
             x: view.width / 2 + rel * view.pitch - width / 2
             z: 100 - Math.round(dist * 10)
             y: 0
-            
+
             // Artwork fades in when it finishes decoding instead of popping in.
             property real fade: art.status === Image.Ready ? 1 : 0
             Behavior on fade { NumberAnimation { duration: 150 } }
@@ -131,6 +131,9 @@ Item {
         key: coll ? view.ui.systemKey(coll) : ""
         label: coll ? coll.name : ""
         tint: view.ui.colors.systemLogoColor
+
+        opacity: view.pos === view.target ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 120 } }
     }
 
     // ---- empty state
