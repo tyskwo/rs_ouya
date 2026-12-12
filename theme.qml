@@ -300,6 +300,10 @@ FocusScope {
             event.accepted = true;
             if (gameView.game) play(toggleFavorite(gameView.game) ? sndSelect : sndBack);
         }
+        else if (!event.isAutoRepeat && api.keys.isAccept(event)) {
+            event.accepted = true;
+            if (gameView.game) gameView.game.launch();
+        }
         else if (!event.isAutoRepeat && api.keys.isCancel(event)) { event.accepted = true; closeGameView(); }
     }
 
