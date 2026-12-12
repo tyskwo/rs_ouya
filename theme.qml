@@ -63,42 +63,14 @@ FocusScope {
         ListElement { name: "Game Boy"; shortName: "gb" }
         ListElement { name: "Game Boy Color"; shortName: "gbc" }
         ListElement { name: "Game Boy Advance"; shortName: "gba" }
-        ListElement { name: "Nintendo DS"; shortName: "nds" }
-        ListElement { name: "GameCube"; shortName: "gc" }
-        ListElement { name: "Wii"; shortName: "wii" }
         ListElement { name: "Sega Genesis"; shortName: "genesis" }
         ListElement { name: "Sega Master System"; shortName: "mastersystem" }
         ListElement { name: "Sega Game Gear"; shortName: "gamegear" }
         ListElement { name: "Sega CD"; shortName: "segacd" }
-        ListElement { name: "Sega Saturn"; shortName: "saturn" }
-        ListElement { name: "Sega Dreamcast"; shortName: "dreamcast" }
         ListElement { name: "PlayStation"; shortName: "psx" }
-        ListElement { name: "PlayStation 2"; shortName: "ps2" }
-        ListElement { name: "PlayStation Portable"; shortName: "psp" }
         ListElement { name: "Atari 2600"; shortName: "atari2600" }
-        ListElement { name: "Atari 7800"; shortName: "atari7800" }
-        ListElement { name: "Atari Lynx"; shortName: "atarilynx" }
-        ListElement { name: "Atari Jaguar"; shortName: "atarijaguar" }
-        ListElement { name: "PC Engine"; shortName: "pcengine" }
-        ListElement { name: "Neo Geo"; shortName: "neogeo" }
         ListElement { name: "Arcade"; shortName: "arcade" }
-        ListElement { name: "Commodore Amiga"; shortName: "amiga" }
         ListElement { name: "Commodore 64"; shortName: "c64" }
-        ListElement { name: "MSX"; shortName: "msx" }
-        ListElement { name: "ZX Spectrum"; shortName: "zxspectrum" }
-        ListElement { name: "3DO"; shortName: "3do" }
-        ListElement { name: "WonderSwan"; shortName: "wonderswan" }
-        ListElement { name: "Neo Geo Pocket"; shortName: "ngp" }
-        ListElement { name: "Virtual Boy"; shortName: "virtualboy" }
-        ListElement { name: "ColecoVision"; shortName: "colecovision" }
-        ListElement { name: "Intellivision"; shortName: "intellivision" }
-        ListElement { name: "MS-DOS"; shortName: "dos" }
-        ListElement { name: "ScummVM"; shortName: "scummvm" }
-        ListElement { name: "Sega SG-1000"; shortName: "sg-1000" }
-        ListElement { name: "Sega 32X"; shortName: "sega32x" }
-        ListElement { name: "Atari ST"; shortName: "atarist" }
-        ListElement { name: "Amstrad CPC"; shortName: "amstradcpc" }
-        ListElement { name: "Apple II"; shortName: "apple2" }
     }
     property bool demoOn: load("abn.demo", false)
     onDemoOnChanged: { api.memory.set("abn.demo", demoOn); collectionIndex = 0; }
