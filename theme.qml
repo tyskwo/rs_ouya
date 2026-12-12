@@ -64,20 +64,11 @@ FocusScope {
         ListElement { name: "Game Boy Color"; shortName: "gbc" }
         ListElement { name: "Game Boy Advance"; shortName: "gba" }
         ListElement { name: "Sega Genesis"; shortName: "genesis" }
-        ListElement { name: "Sega Master System"; shortName: "mastersystem" }
         ListElement { name: "Sega Game Gear"; shortName: "gamegear" }
-        ListElement { name: "Sega CD"; shortName: "segacd" }
         ListElement { name: "PlayStation"; shortName: "psx" }
         ListElement { name: "Atari 2600"; shortName: "atari2600" }
-        ListElement { name: "Atari 7800"; shortName: "atari7800" }
         ListElement { name: "Arcade"; shortName: "arcade" }
         ListElement { name: "Commodore 64"; shortName: "c64" }
-        ListElement { name: "ZX Spectrum"; shortName: "zxspectrum" }
-        ListElement { name: "3DO"; shortName: "3do" }
-        ListElement { name: "Neo Geo Pocket"; shortName: "ngp" }
-        ListElement { name: "Virtual Boy"; shortName: "virtualboy" }
-        ListElement { name: "Intellivision"; shortName: "intellivision" }
-        ListElement { name: "MS-DOS"; shortName: "dos" }
     }
     property bool demoOn: load("abn.demo", false)
     onDemoOnChanged: { api.memory.set("abn.demo", demoOn); collectionIndex = 0; }
